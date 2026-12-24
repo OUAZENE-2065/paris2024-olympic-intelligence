@@ -1,0 +1,9 @@
+gender,age,height,discipline,country_code,n_events,is_team_member,bio_completeness
+Female,21,175,Swimming,USA,4,1,0.6
+Male,29,,Athletics,KEN,1,0,0.4
+Male,24,198,Basketball,SRB,1,1,0.5
+Female,19,160,Artistic Gymnastics,CHN,3,1,0.5
+Male,33,,Shooting,IND,1,0,0.3
+Female,26,182,Volleyball,BRA,1,1,0.6
+Male,22,,Judo,FRA,1,0,0.7
+Female,30,,Rowing,NZL,1,1,0.5

@@ -1,0 +1,472 @@
+{
+  "Total": {
+    "baseline_proportional_to_delegation": {
+      "mae": 2.6338793278928985,
+      "rmse": 7.269789041855908,
+      "spearman": 0.8171159019958153,
+      "poisson_dev": 2.5507127748970886,
+      "mae_top20": 13.266458202105639
+    },
+    "bottom_up_only(scaled)": {
+      "mae": 2.620878500254367,
+      "rmse": 7.161928343132586,
+      "spearman": 0.8254220992928244,
+      "poisson_dev": 2.4715901005791516,
+      "mae_top20": 16.83319738113978
+    },
+    "poisson_glm": {
+      "mae": 3.3429290041731696,
+      "rmse": 10.689732681501166,
+      "spearman": 0.8003855610297108,
+      "poisson_dev": 3.3393603476313296,
+      "mae_top20": 23.084255827483737
+    },
+    "random_forest": {
+      "mae": 2.8617405538954026,
+      "rmse": 8.378814474502963,
+      "spearman": 0.8070259555333265,
+      "poisson_dev": 3.023171733294693,
+      "mae_top20": 18.380381791726787
+    },
+    "lgbm_poisson": {
+      "mae": 2.7261006235179726,
+      "rmse": 8.082643365751245,
+      "spearman": 0.8086245759387847,
+      "poisson_dev": 2.818008813207522,
+      "mae_top20": 18.077069551480733
+    },
+    "lgbm_tweedie": {
+      "mae": 2.7728519411985095,
+      "rmse": 8.314066595816483,
+      "spearman": 0.7960204052433322,
+      "poisson_dev": 3.363579166476495,
+      "mae_top20": 18.524178350969226
+    },
+    "hurdle_lgbm": {
+      "mae": 2.8040813771502573,
+      "rmse": 8.09092091241212,
+      "spearman": 0.793862316831078,
+      "poisson_dev": 3.0462982815787107,
+      "mae_top20": 18.494094106183347
+    },
+    "poisson_glm+bottom_up": {
+      "mae": 3.483504011412317,
+      "rmse": 12.143438223768467,
+      "spearman": 0.8003622018325112,
+      "poisson_dev": 3.583531018764972,
+      "mae_top20": 24.52762668559165
+    },
+    "lgbm_poisson+bottom_up": {
+      "mae": 2.853214042265948,
+      "rmse": 8.424484815356022,
+      "spearman": 0.8122136035601417,
+      "poisson_dev": 2.9490162716424217,
+      "mae_top20": 18.68328251574414
+    },
+    "hurdle+bottom_up": {
+      "mae": 2.7808283455022837,
+      "rmse": 8.068504077328836,
+      "spearman": 0.8075349824177932,
+      "poisson_dev": 2.9069734437429697,
+      "mae_top20": 18.04232492989206
+    },
+    "scaled_delegation(cv)": {
+      "mae": 2.7042949909958973,
+      "rmse": 7.636230993293785,
+      "spearman": 0.8158873921838978,
+      "poisson_dev": 2.6722131387376247,
+      "mae_top20": 13.921196572039966
+    },
+    "scaled_bottom_up(cv)": {
+      "mae": 2.72598431288144,
+      "rmse": 7.621477613235017,
+      "spearman": 0.8257770083857615,
+      "poisson_dev": 2.5716047973201945,
+      "mae_top20": 17.864878530208852
+    },
+    "exposure_gbm[delegation]": {
+      "mae": 2.600743011959526,
+      "rmse": 7.343546269727075,
+      "spearman": 0.814820791376622,
+      "poisson_dev": 2.4314958254925534,
+      "mae_top20": 16.16397521499608
+    },
+    "exposure_gbm[bottom_up]": {
+      "mae": 2.615305508382421,
+      "rmse": 7.399020970252901,
+      "spearman": 0.8200803783590012,
+      "poisson_dev": 2.4481153627855528,
+      "mae_top20": 15.754718507415598
+    },
+    "blend(scaled_bu+exposure_bu)": {
+      "mae": 2.6044133371773652,
+      "rmse": 7.350339328403946,
+      "spearman": 0.8216047543569028,
+      "poisson_dev": 2.399874086289439,
+      "mae_top20": 16.322735182592535
+    },
+    "blend(exposure_deleg+exposure_bu)": {
+      "mae": 2.5385214899522484,
+      "rmse": 7.197796913113675,
+      "spearman": 0.8214608315612532,
+      "poisson_dev": 2.3079491155424368,
+      "mae_top20": 15.684598771952546
+    },
+    "blend(exposure_bu+lgbm_poisson)": {
+      "mae": 2.5718117729490753,
+      "rmse": 7.557876303712967,
+      "spearman": 0.8216085219693544,
+      "poisson_dev": 2.453583248033745,
+      "mae_top20": 16.165215076123552
+    },
+    "ensemble_topdown(glm+lgbm+hurdle)": {
+      "mae": 2.880486703033141,
+      "rmse": 8.409581104399905,
+      "spearman": 0.8143370299378415,
+      "poisson_dev": 2.7883077425659537,
+      "mae_top20": 19.393319917177468
+    },
+    "ensemble_hybrid(glm+lgbm+hurdle,+bottom_up)": {
+      "mae": 2.9662854923621618,
+      "rmse": 8.825184582367077,
+      "spearman": 0.8161469909595714,
+      "poisson_dev": 2.8684625807753,
+      "mae_top20": 19.95400115323435
+    },
+    "conformal_coverage": {
+      "80%": 0.7864077669902912,
+      "90%": 0.8883495145631068
+    },
+    "conformal_q": {
+      "0.8": 1.1325038224750492,
+      "0.9": 2.067739777377977
+    },
+    "top15_oof": [
+      {
+        "country": "United States",
+        "Total": 126,
+        "pred": 100.1,
+        "deleg_size": 619
+      },
+      {
+        "country": "China",
+        "Total": 91,
+        "pred": 48.0,
+        "deleg_size": 398
+      },
+      {
+        "country": "Great Britain",
+        "Total": 65,
+        "pred": 34.1,
+        "deleg_size": 343
+      },
+      {
+        "country": "France",
+        "Total": 64,
+        "pred": 88.6,
+        "deleg_size": 601
+      },
+      {
+        "country": "Australia",
+        "Total": 53,
+        "pred": 73.0,
+        "deleg_size": 475
+      },
+      {
+        "country": "Japan",
+        "Total": 45,
+        "pred": 53.9,
+        "deleg_size": 431
+      },
+      {
+        "country": "Italy",
+        "Total": 40,
+        "pred": 46.6,
+        "deleg_size": 397
+      },
+      {
+        "country": "Netherlands",
+        "Total": 34,
+        "pred": 17.6,
+        "deleg_size": 290
+      },
+      {
+        "country": "Germany",
+        "Total": 33,
+        "pred": 40.1,
+        "deleg_size": 457
+      },
+      {
+        "country": "Korea",
+        "Total": 32,
+        "pred": 6.6,
+        "deleg_size": 147
+      },
+      {
+        "country": "Canada",
+        "Total": 27,
+        "pred": 35.5,
+        "deleg_size": 332
+      },
+      {
+        "country": "Brazil",
+        "Total": 20,
+        "pred": 17.8,
+        "deleg_size": 290
+      },
+      {
+        "country": "New Zealand",
+        "Total": 20,
+        "pred": 14.9,
+        "deleg_size": 208
+      },
+      {
+        "country": "Hungary",
+        "Total": 19,
+        "pred": 16.4,
+        "deleg_size": 177
+      },
+      {
+        "country": "Spain",
+        "Total": 18,
+        "pred": 44.4,
+        "deleg_size": 401
+      }
+    ]
+  },
+  "Gold": {
+    "baseline_proportional_to_delegation": {
+      "mae": 1.0659622815577663,
+      "rmse": 2.945692796687943,
+      "spearman": 0.7149642465721315,
+      "poisson_dev": 1.3104369863707368,
+      "mae_top20": 5.326509493386125
+    },
+    "bottom_up_only(scaled)": {
+      "mae": 1.0012773673559998,
+      "rmse": 2.963390693567357,
+      "spearman": 0.7067984061741049,
+      "poisson_dev": 1.2479803182099725,
+      "mae_top20": 6.283759996962855
+    },
+    "poisson_glm": {
+      "mae": 1.500049285908265,
+      "rmse": 5.535027677420642,
+      "spearman": 0.6824557297598973,
+      "poisson_dev": 1.9244638060732293,
+      "mae_top20": 10.482818647618512
+    },
+    "random_forest": {
+      "mae": 1.2328880915161788,
+      "rmse": 3.4136306077519327,
+      "spearman": 0.7028246458483485,
+      "poisson_dev": 1.5610355909085525,
+      "mae_top20": 7.5505702621452615
+    },
+    "lgbm_poisson": {
+      "mae": 1.0972616868197818,
+      "rmse": 3.2980028539162025,
+      "spearman": 0.7022178626144296,
+      "poisson_dev": 1.5966204717580372,
+      "mae_top20": 7.280783602595479
+    },
+    "lgbm_tweedie": {
+      "mae": 1.0752281471894916,
+      "rmse": 3.382776831198421,
+      "spearman": 0.6949292245915688,
+      "poisson_dev": 1.945710624741256,
+      "mae_top20": 7.3321177866944724
+    },
+    "hurdle_lgbm": {
+      "mae": 1.150154405542471,
+      "rmse": 3.2972538626161487,
+      "spearman": 0.6674870330659836,
+      "poisson_dev": 1.816257637586812,
+      "mae_top20": 7.324754726163759
+    },
+    "poisson_glm+bottom_up": {
+      "mae": 1.6086118589651266,
+      "rmse": 6.6972799573616655,
+      "spearman": 0.6838303119077228,
+      "poisson_dev": 2.127475788662328,
+      "mae_top20": 11.61457764204675
+    },
+    "lgbm_poisson+bottom_up": {
+      "mae": 1.097184449160449,
+      "rmse": 3.296070931517906,
+      "spearman": 0.6944715893155243,
+      "poisson_dev": 1.6150287086278396,
+      "mae_top20": 7.089882129613538
+    },
+    "hurdle+bottom_up": {
+      "mae": 1.1552195027057737,
+      "rmse": 3.3383282349532073,
+      "spearman": 0.66783067860294,
+      "poisson_dev": 1.808807101341287,
+      "mae_top20": 7.322261178718017
+    },
+    "scaled_delegation(cv)": {
+      "mae": 1.0945709185812942,
+      "rmse": 3.077474082442052,
+      "spearman": 0.7125667622490647,
+      "poisson_dev": 1.3660092173039597,
+      "mae_top20": 5.604433852778824
+    },
+    "scaled_bottom_up(cv)": {
+      "mae": 1.053553180516805,
+      "rmse": 3.1653053090987986,
+      "spearman": 0.7060239464761836,
+      "poisson_dev": 1.3106765990262519,
+      "mae_top20": 6.808081033533716
+    },
+    "exposure_gbm[delegation]": {
+      "mae": 1.0651986375196334,
+      "rmse": 3.0577980313407034,
+      "spearman": 0.7085476457731976,
+      "poisson_dev": 1.3139545549260319,
+      "mae_top20": 6.631703661441209
+    },
+    "exposure_gbm[bottom_up]": {
+      "mae": 1.0951665246140112,
+      "rmse": 3.2503291524193267,
+      "spearman": 0.7011181968961692,
+      "poisson_dev": 1.398184801153933,
+      "mae_top20": 6.9672455524569274
+    },
+    "blend(scaled_bu+exposure_bu)": {
+      "mae": 1.0690104949221786,
+      "rmse": 3.1606430025186585,
+      "spearman": 0.7042889555944768,
+      "poisson_dev": 1.3251994118501889,
+      "mae_top20": 6.851117152643939
+    },
+    "blend(exposure_deleg+exposure_bu)": {
+      "mae": 1.0784674452885858,
+      "rmse": 3.127440174926432,
+      "spearman": 0.7107419482506411,
+      "poisson_dev": 1.3171090081433172,
+      "mae_top20": 6.799474606949069
+    },
+    "blend(exposure_bu+lgbm_poisson)": {
+      "mae": 1.0801074288936778,
+      "rmse": 3.2343170405084405,
+      "spearman": 0.7085057377808858,
+      "poisson_dev": 1.420305341505258,
+      "mae_top20": 7.0553402272424375
+    },
+    "ensemble_topdown(glm+lgbm+hurdle)": {
+      "mae": 1.2285472551259375,
+      "rmse": 3.644171401297108,
+      "spearman": 0.6969349411036094,
+      "poisson_dev": 1.580052948762145,
+      "mae_top20": 8.257774906782187
+    },
+    "ensemble_hybrid(glm+lgbm+hurdle,+bottom_up)": {
+      "mae": 1.269824174674982,
+      "rmse": 3.892043513683279,
+      "spearman": 0.6957648699582654,
+      "poisson_dev": 1.6407992006324987,
+      "mae_top20": 8.59945918953781
+    },
+    "conformal_coverage": {
+      "80%": 0.8058252427184466,
+      "90%": 0.8786407766990292
+    },
+    "conformal_q": {
+      "0.8": 0.7760133516073902,
+      "0.9": 1.1539649530226326
+    },
+    "top15_oof": [
+      {
+        "country": "China",
+        "Gold": 40,
+        "pred": 14.7,
+        "deleg_size": 398
+      },
+      {
+        "country": "United States",
+        "Gold": 40,
+        "pred": 22.4,
+        "deleg_size": 619
+      },
+      {
+        "country": "Japan",
+        "Gold": 20,
+        "pred": 16.0,
+        "deleg_size": 431
+      },
+      {
+        "country": "Australia",
+        "Gold": 18,
+        "pred": 17.4,
+        "deleg_size": 475
+      },
+      {
+        "country": "France",
+        "Gold": 16,
+        "pred": 26.6,
+        "deleg_size": 601
+      },
+      {
+        "country": "Netherlands",
+        "Gold": 15,
+        "pred": 5.3,
+        "deleg_size": 290
+      },
+      {
+        "country": "Great Britain",
+        "Gold": 14,
+        "pred": 11.0,
+        "deleg_size": 343
+      },
+      {
+        "country": "Korea",
+        "Gold": 13,
+        "pred": 1.9,
+        "deleg_size": 147
+      },
+      {
+        "country": "Germany",
+        "Gold": 12,
+        "pred": 16.1,
+        "deleg_size": 457
+      },
+      {
+        "country": "Italy",
+        "Gold": 12,
+        "pred": 14.7,
+        "deleg_size": 397
+      },
+      {
+        "country": "New Zealand",
+        "Gold": 10,
+        "pred": 5.7,
+        "deleg_size": 208
+      },
+      {
+        "country": "Canada",
+        "Gold": 9,
+        "pred": 8.7,
+        "deleg_size": 332
+      },
+      {
+        "country": "Uzbekistan",
+        "Gold": 8,
+        "pred": 1.7,
+        "deleg_size": 88
+      },
+      {
+        "country": "Hungary",
+        "Gold": 6,
+        "pred": 4.9,
+        "deleg_size": 177
+      },
+      {
+        "country": "Spain",
+        "Gold": 5,
+        "pred": 14.5,
+        "deleg_size": 401
+      }
+    ]
+  }
+}

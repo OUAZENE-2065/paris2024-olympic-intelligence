@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+wandb/
+logs/
+data/raw/
+# data/processed/ is committed (3.9 MB) so the HF Space runs without Kaggle credentials
+.pytest_cache/
+.ruff_cache/
+catboost_info/

@@ -1,0 +1,68 @@
+{
+  "data_version": "adafdbf6d65f35d5",
+  "trained_at": "2026-12-22T20:35:38.232941+00:00",
+  "PodiumNet": {
+    "roc_auc": 0.730089473368162,
+    "pr_auc": 0.3546559322901181,
+    "log_loss": 0.4219180307372737,
+    "brier": 0.1339792525892403,
+    "ece": 0.020540414620854566,
+    "f1@0.5": 0.11994669035984007,
+    "stack_weights": {
+      "lightgbm": 0.627,
+      "xgboost": 0.057,
+      "extra_trees": 0.073,
+      "logreg": 0.136
+    }
+  },
+  "MedalCast": {
+    "Total": {
+      "oof_mae": 2.42090647482417,
+      "conformal_q": {
+        "0.8": 1.1325038224750492,
+        "0.9": 2.067739777377977
+      }
+    },
+    "Gold": {
+      "oof_mae": 1.0179507913370356,
+      "conformal_q": {
+        "0.8": 0.7760133516073902,
+        "0.9": 1.1539649530226326
+      }
+    }
+  },
+  "SportMatch": {
+    "classes": [
+      "3x3 Basketball",
+      "Athletics",
+      "Badminton",
+      "Basketball",
+      "Beach Volleyball",
+      "Boxing",
+      "Football",
+      "Golf",
+      "Handball",
+      "Rugby Sevens",
+      "Sport Climbing",
+      "Tennis",
+      "Volleyball",
+      "Water Polo"
+    ],
+    "n_train": 5076
+  },
+  "Archetypes": {
+    "k": 5,
+    "names": {
+      "0": "Team \u00b7 Youthful \u00b7 Dominated",
+      "1": "Veteran \u00b7 Multi-event",
+      "2": "Team \u00b7 Mass-field",
+      "3": "Open \u00b7 Mass-field",
+      "4": "Individual \u00b7 Dominated \u00b7 Niche"
+    },
+    "pca_explained_variance": [
+      0.21469932460798896,
+      0.17663378561214804
+    ]
+  },
+  "train_seconds": 67.6
+}

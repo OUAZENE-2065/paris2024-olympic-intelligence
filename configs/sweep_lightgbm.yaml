@@ -1,0 +1,17 @@
+# W&B Bayesian sweep for the PodiumNet LightGBM base learner.
+#   wandb sweep configs/sweep_lightgbm.yaml        -> prints SWEEP_ID
+#   python scripts/sweep.py --sweep-id <SWEEP_ID> --count 40
+program: scripts/sweep.py
+method: bayes
+metric: {name: cv_auc, goal: maximize}
+early_terminate: {type: hyperband, min_iter: 1, eta: 2}
+parameters:
+  n_estimators:      {values: [200, 300, 400, 600, 800, 1000, 1500]}
+  learning_rate:     {distribution: log_uniform_values, min: 0.005, max: 0.1}
+  num_leaves:        {distribution: q_log_uniform_values, min: 8, max: 128, q: 1}
+  min_child_samples: {distribution: int_uniform, min: 5, max: 100}
+  subsample:         {distribution: uniform, min: 0.5, max: 1.0}
+  colsample_bytree:  {distribution: uniform, min: 0.3, max: 1.0}
+  reg_lambda:        {distribution: log_uniform_values, min: 0.001, max: 30}
+  reg_alpha:         {distribution: log_uniform_values, min: 0.001, max: 10}
+  target_encoding:   {values: ["group", "naive", "none"]}
