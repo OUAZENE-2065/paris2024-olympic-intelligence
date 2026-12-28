@@ -75,8 +75,8 @@ def main():
     splits = list(StratifiedGroupKFold(5, shuffle=True, random_state=SEED).split(X, y, groups))
     tuned = tuned_lgbm_params()
     run = wb.init_run("podiumnet-train", "train", "pipeline", tags=["M1", "stacking"],
-                      config={"bases": ["lightgbm", "xgboost", "extra_trees", "logreg"], "lgbm": tuned})
-    net = PodiumNet(bases=("lightgbm", "xgboost", "extra_trees", "logreg"),
+                      config={"bases": ["lightgbm", "xgboost", "logreg"], "lgbm": tuned})
+    net = PodiumNet(bases=("lightgbm", "xgboost", "logreg"),
                     base_params={"lightgbm": tuned} if tuned else None).fit(X, y, splits)
     m1 = binary_metrics(y, net.oof_)
     m1["stack_weights"] = dict(zip(net.bases, np.round(net.meta_.coef_[0], 3).tolist()))

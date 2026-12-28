@@ -435,7 +435,7 @@ def build() -> gr.Blocks:
             with gr.Tab("🤖 AI Lab") as tab_ai:
                 with gr.Tabs():
                     with gr.Tab("🥇 PodiumNet – medal predictor") as tab_m1:
-                        gr.Markdown("Stacked ensemble (tuned LightGBM · XGBoost · ExtraTrees · LogReg → logistic meta-learner on "
+                        gr.Markdown("Stacked ensemble (tuned LightGBM · XGBoost · LogReg → logistic meta-learner on "
                                     "out-of-fold logits) trained on **pre-Games information only**. "
                                     "Load a real athlete or craft your own.")
                         with gr.Row():
