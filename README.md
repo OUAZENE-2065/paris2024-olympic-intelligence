@@ -90,5 +90,5 @@ tests/ · artifacts/{models, reports, figures} · docs/screenshots · examples/
 
 ## 🔗 Links
 * W&B project: <https://forge.coreweave.com/wandb/ouazene-cole-sup-rieure-en-informatique-sidi-bel-abbes/paris2024-olympics>
-* Live app: `http://localhost:7860` (or deploy to Render / run with `GRADIO_SHARE=1`)
+* Live app: <https://paris2024-olympic-intelligence.onrender.com/>
 * Dataset: <https://www.kaggle.com/datasets/piterfm/paris-2024-olympic-summer-games>
