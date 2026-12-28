@@ -24,6 +24,16 @@ from olympics.tracking import wandb_utils as wb
 
 LOG_FILE = LOGS_DIR / "inference.jsonl"
 FEEDBACK_FILE = LOGS_DIR / "feedback.jsonl"
+SEED_LOG_FILE = MODELS_DIR / "seed_inference.jsonl"
+SEED_FEEDBACK_FILE = MODELS_DIR / "seed_feedback.jsonl"
+
+
+def _ensure_seeded():
+    """Bootstrap logs/ from committed baseline logs on fresh cloud deployments (e.g. Render)."""
+    if (not LOG_FILE.exists() or LOG_FILE.stat().st_size == 0) and SEED_LOG_FILE.exists():
+        LOG_FILE.write_text(SEED_LOG_FILE.read_text(encoding="utf-8"), encoding="utf-8")
+    if (not FEEDBACK_FILE.exists() or FEEDBACK_FILE.stat().st_size == 0) and SEED_FEEDBACK_FILE.exists():
+        FEEDBACK_FILE.write_text(SEED_FEEDBACK_FILE.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def psi(expected_edges, expected_frac, actual: np.ndarray) -> float:
@@ -93,9 +103,10 @@ class InferenceMonitor:
     # ------------------------------------------------------------------ reading
     @staticmethod
     def history(endpoint: str | None = None, last: int = 5000) -> pd.DataFrame:
+        _ensure_seeded()
         if not LOG_FILE.exists():
             return pd.DataFrame()
-        lines = LOG_FILE.read_text().splitlines()[-last:]
+        lines = LOG_FILE.read_text(encoding="utf-8").splitlines()[-last:]
         recs = [json.loads(x) for x in lines if x.strip()]
         if endpoint:
             recs = [r for r in recs if r["endpoint"] == endpoint]
@@ -107,9 +118,10 @@ class InferenceMonitor:
 
     @staticmethod
     def feedback_history() -> pd.DataFrame:
+        _ensure_seeded()
         if not FEEDBACK_FILE.exists():
             return pd.DataFrame(columns=["id", "score"])
-        return pd.DataFrame([json.loads(x) for x in FEEDBACK_FILE.read_text().splitlines() if x.strip()])
+        return pd.DataFrame([json.loads(x) for x in FEEDBACK_FILE.read_text(encoding="utf-8").splitlines() if x.strip()])
 
     def drift_report(self, endpoint: str = "medal") -> dict:
         h = self.history(endpoint)

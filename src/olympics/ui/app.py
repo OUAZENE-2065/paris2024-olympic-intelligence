@@ -312,11 +312,11 @@ def monitor_view():
     f2 = go.Figure()
     if ref:
         edges = np.array(ref["edges"])
-        f2.add_bar(x=(edges[:-1] + edges[1:]) / 2, y=ref["frac"], name="training (OOF)", marker_color="#9dc8f7",
+        f2.add_bar(x=(edges[:-1] + edges[1:]) / 2, y=ref["frac"], name="training (OOF)", marker_color="#38bdf8",
                    width=np.diff(edges) * 0.9)
     if not med.empty and ref:
         cnt, _ = np.histogram(np.clip(med["outputs.p_medal"], edges[0], edges[-1]), bins=edges)
-        f2.add_bar(x=(edges[:-1] + edges[1:]) / 2, y=cnt / max(cnt.sum(), 1), name="live", marker_color="#f47230",
+        f2.add_bar(x=(edges[:-1] + edges[1:]) / 2, y=cnt / max(cnt.sum(), 1), name="live", marker_color="#f5cb46",
                    width=np.diff(edges) * 0.45)
     f2.update_layout(title="Prediction distribution: live vs training", barmode="overlay", xaxis_tickformat=".0%")
     drift = s.monitor.drift_report()
@@ -326,10 +326,10 @@ def monitor_view():
     dt = pd.DataFrame(drows)
     f3 = go.Figure()
     if not dt.empty:
-        colors = dt.PSI.map(lambda v: "#008a17" if v < 0.1 else "#f2a600" if v < 0.25 else "#ec4647")
+        colors = dt.PSI.map(lambda v: "#34d399" if v < 0.1 else "#fbbf24" if v < 0.25 else "#fb7185")
         f3.add_bar(x=dt.feature, y=dt.PSI, marker_color=colors, text=dt.status, textposition="outside")
-        f3.add_hline(y=0.1, line_dash="dot", line_color="#999")
-        f3.add_hline(y=0.25, line_dash="dot", line_color="#ec4647")
+        f3.add_hline(y=0.1, line_dash="dot", line_color="#94a3b8")
+        f3.add_hline(y=0.25, line_dash="dot", line_color="#fb7185")
     if dt.empty:
         f3.add_annotation(text=f"Drift needs ≥ 30 PodiumNet requests per feature (have {len(med)})", showarrow=False)
     f3.update_layout(title="Input/prediction drift – PSI vs training reference (0.1 / 0.25 thresholds)")
@@ -428,9 +428,9 @@ def build() -> gr.Blocks:
                 vmap = gr.Plot(show_label=False)
                 heat = gr.Plot(show_label=False)
             # ---------------------------------------------------------------- Tab 5 AI
-            with gr.Tab("🤖 AI Lab"):
+            with gr.Tab("🤖 AI Lab") as tab_ai:
                 with gr.Tabs():
-                    with gr.Tab("🥇 PodiumNet – medal predictor"):
+                    with gr.Tab("🥇 PodiumNet – medal predictor") as tab_m1:
                         gr.Markdown("Stacked ensemble (tuned LightGBM · XGBoost · ExtraTrees · LogReg → logistic meta-learner on "
                                     "out-of-fold logits) trained on **pre-Games information only**. "
                                     "Load a real athlete or craft your own.")
@@ -480,7 +480,7 @@ def build() -> gr.Blocks:
                                 down_csv = gr.File(label="Predictions")
                             batch_tbl = gr.Dataframe(interactive=False)
                             gr.Examples([["examples/batch_example.csv"]], inputs=[up_csv])
-                    with gr.Tab("🌐 MedalCast – country forecaster"):
+                    with gr.Tab("🌐 MedalCast – country forecaster") as tab_m2:
                         gr.Markdown("Exposure-offset Poisson GBMs (delegation size + bottom-up athlete probabilities) "
                                     "with **split-conformal prediction intervals**. Move the sliders for a what-if scenario.")
                         with gr.Row():
@@ -493,7 +493,7 @@ def build() -> gr.Blocks:
                             with gr.Column(scale=2):
                                 c_md = gr.Markdown()
                         gr.Plot(C.country_over_under(s.country_scores), show_label=False)
-                    with gr.Tab("🧬 SportMatch – which sport fits you?"):
+                    with gr.Tab("🧬 SportMatch – which sport fits you?") as tab_m3:
                         gr.Markdown("Class-balanced multinomial model on 5k athletes with known height (14 disciplines) "
                                     "+ nearest-neighbour **athlete twins**.")
                         with gr.Row():
@@ -504,7 +504,7 @@ def build() -> gr.Blocks:
                             s_go = gr.Button("Match me", variant="primary")
                         s_plot = gr.Plot(show_label=False)
                         s_twins = gr.Dataframe(label="Your athlete twins", interactive=False)
-                    with gr.Tab("🗺️ Discipline archetypes"):
+                    with gr.Tab("🗺️ Discipline archetypes") as tab_m4:
                         a_btn = gr.Button("Show clustering")
                         a_plot = gr.Plot(show_label=False)
                         a_tbl = gr.Dataframe(interactive=False, wrap=True)
@@ -516,7 +516,7 @@ def build() -> gr.Blocks:
                         gr.Markdown("#### Favourites that left without a medal (highest pre-Games P(medal))")
                         gr.Dataframe(miss, interactive=False)
             # ---------------------------------------------------------------- Tab 6 MLOps
-            with gr.Tab("📡 MLOps Monitor"):
+            with gr.Tab("📡 MLOps Monitor") as tab_mon:
                 mode = wandb_mode()
                 gr.Markdown(f"**W&B mode:** `{mode}` · project **{WANDB_PROJECT}** → [{wandb_url()}]({wandb_url()})  \n"
                             "Every prediction is logged (inputs, outputs, latency) to `logs/inference.jsonl` and to a "
@@ -576,7 +576,7 @@ def build() -> gr.Blocks:
         timer.tick(monitor_view, None, mon_out, api_visibility="private")
         auto.change(lambda on: gr.Timer(active=on), auto, timer, api_visibility="private")
 
-        # initial render: one chained page-load (the default AI prediction is not logged as traffic)
+        # initial render: independent loads so no single slow/failing step blocks AI Lab or MLOps Monitor
         steps = [(update_overview, filters, ov_out), (update_geo, filters + [metric, kind], geo_out),
                  (update_athletes, filters + [by], ath_out), (athlete_choices, filters, ath),
                  (update_schedule, [f_sport, day, medal_only, paris_only], [gantt_p, heat, vmap]),
@@ -586,9 +586,16 @@ def build() -> gr.Blocks:
                  (archetype_fig, None, [a_plot, a_tbl]), (monitor_view, None, mon_out),
                  (show_profile, ath, card), (lambda x: svc().search_bios(x), q, qres),
                  (run_sensitivity, m_inputs + [sens_param], sens)]
-        ev = demo.load(*steps[0], api_visibility="private")
-        for fn, ins, outs in steps[1:]:
-            ev = ev.then(fn, ins, outs, api_visibility="private")
+        for fn, ins, outs in steps:
+            demo.load(fn, ins, outs, api_visibility="private")
+
+        # also refresh on tab select so charts render reliably inside previously hidden tabs
+        tab_ai.select(run_medal_silent, m_inputs, [g_plot, g_label, verdict, shap_p, base_p, rid, fb_row], api_visibility="private")
+        tab_m1.select(run_medal_silent, m_inputs, [g_plot, g_label, verdict, shap_p, base_p, rid, fb_row], api_visibility="private")
+        tab_m2.select(lambda *x: run_country(*x, log=False), [c_country, c_del, c_coach], [c_plot, c_md], api_visibility="private")
+        tab_m3.select(lambda *x: run_sport(*x, log=False), [s_h, s_a, s_g, s_c], [s_plot, s_twins], api_visibility="private")
+        tab_m4.select(archetype_fig, None, [a_plot, a_tbl], api_visibility="private")
+        tab_mon.select(monitor_view, None, mon_out, api_visibility="private")
 
         # programmatic API / MCP tools (plain-typed, documented functions)
         gr.api(api_medal_probability, api_name="medal_probability")
