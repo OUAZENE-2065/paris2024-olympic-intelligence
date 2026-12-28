@@ -648,8 +648,12 @@ def api_sport_match(height: float, age: float, gender: str, country_code: str = 
 
 def launch():
     from olympics.ui.style import CSS, THEME
+    port = int(os.getenv("PORT", 7860))
+    host = os.getenv("HOST", "0.0.0.0")
+    print(f"[startup] Building Gradio UI for {host}:{port} ...", flush=True)
     demo = build()
+    print(f"[startup] UI built, launching server on {host}:{port} ...", flush=True)
     demo.queue(default_concurrency_limit=2).launch(
-        theme=THEME, css=CSS, server_name=os.getenv("HOST", "0.0.0.0"), server_port=int(os.getenv("PORT", 7860)),
+        theme=THEME, css=CSS, server_name=host, server_port=port,
         share=os.getenv("GRADIO_SHARE") == "1", mcp_server=os.getenv("GRADIO_MCP", "1") == "1",
         footer_links=["api", "settings"], allowed_paths=["examples"])

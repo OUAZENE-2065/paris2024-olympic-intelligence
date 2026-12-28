@@ -74,8 +74,10 @@ class InferenceMonitor:
         self.n = 0
         self.run = None
         if wandb_enabled:
-            self.run = wb.init_run(f"gradio-inference-{self.session}", "inference", "live-monitoring",
-                                   tags=["production", "gradio"], config={"session": self.session})
+            def _bg_init():
+                self.run = wb.init_run(f"gradio-inference-{self.session}", "inference", "live-monitoring",
+                                       tags=["production", "gradio"], config={"session": self.session})
+            threading.Thread(target=_bg_init, daemon=True).start()
 
     def log(self, endpoint: str, inputs: dict, outputs: dict, latency_ms: float) -> str:
         rid = uuid.uuid4().hex[:12]
