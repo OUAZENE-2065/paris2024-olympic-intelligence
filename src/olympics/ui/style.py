@@ -106,17 +106,67 @@ body, .gradio-container {
 
 /* Global Filter Bar */
 .filters {
-    background: rgba(15, 23, 42, 0.72) !important;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(212, 175, 55, 0.22) !important;
+    position: relative;
+    z-index: 50;
+    overflow: visible !important;
+    background: rgba(15, 23, 42, 0.92) !important;
+    border: 1px solid rgba(212, 175, 55, 0.24) !important;
     border-radius: 16px !important;
     padding: 10px 14px !important;
-    margin-bottom: 10px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    margin-bottom: 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
+}
+.filters .gr-box, .filters .form, .filters .wrap, .filters .row, .filters > div {
+    overflow: visible !important;
+}
+
+/* Fix Gradio 6 Dropdown / Multiselect containers & scrollable option lists */
+.wrap, .wrap-inner, .secondary-wrap {
+    overflow: visible !important;
+}
+.wrap-inner {
+    background: rgba(15, 23, 42, 0.96) !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: #f1f5f9 !important;
+    min-height: 42px;
+}
+.wrap-inner input {
+    background: transparent !important;
+    color: #f8fafc !important;
+}
+ul.options {
+    z-index: 9999 !important;
+    background: #0d1424 !important;
+    border: 1px solid rgba(212, 175, 55, 0.38) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65) !important;
+    color: #e2e8f0 !important;
+    max-height: 260px !important;
+    overflow-y: auto !important;
+}
+ul.options li.item {
+    background: transparent !important;
+    color: #e2e8f0 !important;
+    padding: 8px 12px !important;
+}
+ul.options li.item:hover,
+ul.options li.item.active,
+ul.options li.item[aria-selected="true"] {
+    background: rgba(212, 175, 55, 0.18) !important;
+    color: #f5cb46 !important;
+}
+.token {
+    background: rgba(212, 175, 55, 0.16) !important;
+    border: 1px solid rgba(212, 175, 55, 0.42) !important;
+    color: #f5cb46 !important;
+    border-radius: 8px !important;
+}
+.token span, .token-remove {
+    color: #f5cb46 !important;
 }
 
 /* Tabs */
+.tabs {position: relative; z-index: 1;}
 .tab-nav {
     border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
     gap: 6px; padding-bottom: 6px;
