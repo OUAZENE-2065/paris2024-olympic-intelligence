@@ -19,27 +19,28 @@ from olympics.config import MEDAL_COLORS
 from olympics.data.geo import flag_emoji
 from olympics.data.loader import Warehouse
 
-CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-SEQ_BLUE = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
-DIVERGING = [[0, "#1757ac"], [0.5, "#efefef"], [1, "#c62f30"]]
+CATEGORICAL = ["#38bdf8", "#f5cb46", "#34d399", "#fb7185", "#a78bfa", "#fb923c", "#2dd4bf", "#f472b6"]
+SEQ_BLUE = ["#0c2340", "#113a66", "#185691", "#2274bd", "#3898e0", "#65bef5", "#a8dcff"]
+DIVERGING = [[0, "#38bdf8"], [0.5, "#1e293b"], [1, "#fb7185"]]
 MEDALS = ["Gold", "Silver", "Bronze"]
 GENDER_COLORS = {"Male": CATEGORICAL[0], "Female": CATEGORICAL[1], "M": CATEGORICAL[0], "W": CATEGORICAL[1],
                  "X": CATEGORICAL[2], "O": CATEGORICAL[3]}
 CONTINENT_COLORS = dict(zip(["Europe", "Asia", "North America", "Africa", "Oceania", "South America",
                              "Refugee Team", "Other"], CATEGORICAL))
-TEXT = "#191919"
-TEXT_2 = "#666666"
-GRID = "#e6e6e6"
+TEXT = "#e5ecf6"
+TEXT_2 = "#94a3b8"
+GRID = "rgba(148, 163, 184, 0.14)"
 
 
 def style(fig: go.Figure, height: int = 420, legend: bool = True) -> go.Figure:
     fig.update_layout(
-        template="plotly_white", height=height, margin=dict(l=10, r=10, t=90 if legend else 56, b=10),
+        template="plotly_dark", height=height, margin=dict(l=10, r=10, t=90 if legend else 56, b=10),
         font=dict(family="Inter, system-ui, sans-serif", size=13, color=TEXT),
-        title_font=dict(size=16, color=TEXT), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        title_font=dict(family="Space Grotesk, Inter, sans-serif", size=16, color="#f8fafc"),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         title_y=0.98, title_yanchor="top",
-        showlegend=legend, legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title=None),
-        hoverlabel=dict(bgcolor="white", font_size=13),
+        showlegend=legend, legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title=None, font=dict(color=TEXT)),
+        hoverlabel=dict(bgcolor="#0f172a", bordercolor="rgba(212,175,55,0.45)", font_size=13, font_color="#f8fafc"),
     )
     fig.update_xaxes(gridcolor=GRID, zeroline=False, linecolor=GRID, tickfont_color=TEXT_2)
     fig.update_yaxes(gridcolor=GRID, zeroline=False, linecolor=GRID, tickfont_color=TEXT_2)
@@ -158,23 +159,124 @@ def medal_timeline(m: pd.DataFrame) -> go.Figure:
     return style(fig, 360)
 
 
+def race_frame(m: pd.DataFrame, day_idx: int = 0, n: int = 10) -> tuple[go.Figure, str, int]:
+    """Single frame of the cumulative medal race (works 100% natively in Gradio gr.Plot)."""
+    if m.empty:
+        return empty(), "—", 0
+    top = standings(m).head(n).country_code.tolist()
+    sub = m[m.country_code.isin(top)]
+    countries = sorted(sub.drop_duplicates("country").country.tolist())
+    code_map = sub.drop_duplicates("country").set_index("country")["country_code"].to_dict()
+    days = sorted(m.medal_date.dt.date.unique())
+    idx = max(0, min(int(day_idx), len(days) - 1))
+    d = days[idx]
+
+    c_final = sub.groupby("country").size().reindex(countries, fill_value=0)
+    max_val = int(c_final.max()) if len(c_final) else 1
+
+    c = sub[sub.medal_date.dt.date <= d].groupby("country").size().reindex(countries, fill_value=0)
+    fdf = pd.DataFrame({"country": c.index.tolist(), "medals": [int(v) for v in c.values]}).sort_values(
+        "medals", ascending=True
+    )
+    labels = [f"{flag_emoji(code_map.get(cn, ''))} {cn}" for cn in fdf["country"].tolist()]
+    colors = [CATEGORICAL[countries.index(cn) % len(CATEGORICAL)] for cn in fdf["country"].tolist()]
+    xs = fdf["medals"].tolist()
+
+    fig = go.Figure(go.Bar(
+        x=xs, y=labels, orientation="h",
+        text=[str(v) for v in xs], textposition="outside",
+        textfont=dict(color="#f8fafc", size=12),
+        marker=dict(color=colors, line=dict(color="rgba(255,255,255,0.12)", width=1)),
+        hovertemplate="%{y}: %{x} medals<extra></extra>",
+    ))
+    fig.update_layout(
+        title=f"🏁 Cumulative Medal Race — {d}  (Day {idx + 1} of {len(days)})",
+        xaxis=dict(range=[0, int(max_val * 1.18) + 1], title="Cumulative medals"),
+        yaxis=dict(categoryorder="array", categoryarray=labels, title=None),
+    )
+    return style(fig, 440, legend=False), str(d), len(days)
+
+
 def race_standings(m: pd.DataFrame, n: int = 10) -> go.Figure:
-    """Animated 'bar chart race' of total medals by day."""
+    """Animated 'bar chart race' of cumulative total medals by day (pure Python lists for Gradio compatibility)."""
     if m.empty:
         return empty()
     top = standings(m).head(n).country_code.tolist()
     sub = m[m.country_code.isin(top)]
+    countries = sub.drop_duplicates("country").country.tolist()
     days = sorted(m.medal_date.dt.date.unique())
-    frames = []
+
+    daily = []
+    max_val = 1
     for d in days:
-        c = sub[sub.medal_date.dt.date <= d].groupby("country").size().reindex(
-            sub.drop_duplicates("country").country, fill_value=0)
-        frames.append(pd.DataFrame({"country": c.index, "medals": c.values, "day": str(d)}))
-    df = pd.concat(frames)
-    fig = px.bar(df, x="medals", y="country", animation_frame="day", orientation="h",
-                 range_x=[0, df.medals.max() * 1.1], color_discrete_sequence=[CATEGORICAL[0]])
-    fig.update_layout(title="Medal race – press ▶", yaxis=dict(categoryorder="total ascending", title=None))
-    return style(fig, 460, legend=False)
+        c = sub[sub.medal_date.dt.date <= d].groupby("country").size().reindex(countries, fill_value=0)
+        fdf = pd.DataFrame({"country": c.index.tolist(), "medals": [int(v) for v in c.values]}).sort_values(
+            "medals", ascending=True
+        )
+        xs = [int(v) for v in fdf["medals"].tolist()]
+        ys = [str(v) for v in fdf["country"].tolist()]
+        max_val = max(max_val, max(xs, default=1))
+        daily.append((str(d), xs, ys))
+
+    init_day, init_x, init_y = daily[0]
+    bar_colors = [CATEGORICAL[countries.index(c) % len(CATEGORICAL)] for c in init_y]
+    fig = go.Figure(
+        data=[go.Bar(
+            x=init_x, y=init_y, orientation="h",
+            text=[str(v) for v in init_x], textposition="outside",
+            textfont=dict(color="#f8fafc", size=12),
+            marker=dict(color=bar_colors),
+            hovertemplate="%{y}: %{x} medals<extra></extra>",
+        )],
+        frames=[
+            go.Frame(
+                name=d,
+                data=[go.Bar(
+                    x=xs, y=ys, orientation="h",
+                    text=[str(v) for v in xs], textposition="outside",
+                    textfont=dict(color="#f8fafc", size=12),
+                    marker=dict(color=[CATEGORICAL[countries.index(c) % len(CATEGORICAL)] for c in ys]),
+                    hovertemplate="%{y}: %{x} medals<extra></extra>",
+                )],
+                layout=go.Layout(
+                    title=dict(text=f"Medal race – {d}"),
+                    yaxis=dict(categoryorder="array", categoryarray=ys),
+                ),
+            )
+            for d, xs, ys in daily
+        ],
+    )
+    fig.update_layout(
+        title=f"Medal race – {init_day} (press ▶)",
+        xaxis=dict(range=[0, int(max_val * 1.18) + 1], title="Cumulative medals"),
+        yaxis=dict(categoryorder="array", categoryarray=init_y, title=None),
+        updatemenus=[dict(
+            type="buttons", showactive=False, x=0.0, y=1.18, xanchor="left", yanchor="top",
+            bgcolor="#111a2e", bordercolor="rgba(212,175,55,0.5)", font=dict(color="#f5cb46", size=13),
+            direction="left", pad=dict(r=10, t=0),
+            buttons=[
+                dict(label="▶ Play", method="animate",
+                     args=[None, dict(frame=dict(duration=550, redraw=True), fromcurrent=True,
+                                      transition=dict(duration=350, easing="cubic-in-out"))]),
+                dict(label="⏸ Pause", method="animate",
+                     args=[[None], dict(frame=dict(duration=0, redraw=False), mode="immediate",
+                                        transition=dict(duration=0))]),
+            ],
+        )],
+        sliders=[dict(
+            active=0, x=0.0, y=-0.08, len=1.0,
+            currentvalue=dict(prefix="Date: ", font=dict(color="#f5cb46", size=13)),
+            font=dict(color="#cbd5e1", size=11),
+            activebgcolor="#d4af37", bgcolor="rgba(148,163,184,0.22)",
+            bordercolor="rgba(212,175,55,0.25)",
+            pad=dict(b=10, t=30),
+            steps=[dict(label=d[5:], method="animate",
+                        args=[[d], dict(mode="immediate", frame=dict(duration=0, redraw=True),
+                                        transition=dict(duration=0))])
+                   for d, _, _ in daily],
+        )],
+    )
+    return style(fig, 520, legend=False).update_layout(margin=dict(l=10, r=20, t=88, b=80))
 
 
 # ----------------------------------------------------------------------------- Tab 2 geo
@@ -191,8 +293,8 @@ def choropleth(w: Warehouse, m: pd.DataFrame, metric: str = "Total") -> go.Figur
                         hover_data={"iso3": False, "Gold": True, "Silver": True, "Bronze": True, "Total": True,
                                     "athletes": True, "medals_per_100_athletes": True},
                         color_continuous_scale=SEQ_BLUE, projection="natural earth")
-    fig.update_geos(showcountries=True, countrycolor="#ffffff", showcoastlines=False, showframe=False,
-                    landcolor="#f2f2f2", bgcolor="rgba(0,0,0,0)")
+    fig.update_geos(showcountries=True, countrycolor="rgba(148,163,184,0.28)", showcoastlines=False, showframe=False,
+                    landcolor="#111a2e", bgcolor="rgba(0,0,0,0)")
     fig.update_layout(title=f"{col.replace('_', ' ').capitalize()} by country",
                       coloraxis_colorbar=dict(title=None, thickness=12))
     return style(fig, 480, legend=False)

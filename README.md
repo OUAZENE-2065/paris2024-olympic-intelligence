@@ -84,7 +84,11 @@ tests/ · artifacts/{models, reports, figures} · docs/screenshots · examples/
 * MedalCast: MAE **2.54** medals per NOC. Conformal coverage **79 % / 89 %** for 80 % / 90 % targets.
 * SportMatch: balanced accuracy **3.5×** chance.
 
+## 👥 Team
+* **Ouazene Abdelmohsen**
+* **Daho Bachir Abderrahmen Rayan**
+
 ## 🔗 Links
-* W&B project: `https://wandb.ai/<entity>/paris2024-olympics`
-* Live app: `https://huggingface.co/spaces/<user>/paris2024-olympics`
+* W&B project: <https://forge.coreweave.com/wandb/ouazene-cole-sup-rieure-en-informatique-sidi-bel-abbes/paris2024-olympics>
+* Live app: `http://localhost:7860` (or deploy to Render / run with `GRADIO_SHARE=1`)
 * Dataset: <https://www.kaggle.com/datasets/piterfm/paris-2024-olympic-summer-games>

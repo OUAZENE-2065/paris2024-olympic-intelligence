@@ -36,22 +36,24 @@ def wandb_url():
 
 def gauge(p: float, title="P(medal)") -> go.Figure:
     fig = go.Figure(go.Indicator(
-        mode="gauge+number", value=p * 100, number={"suffix": "%", "font": {"size": 44}},
-        title={"text": title, "font": {"size": 15}},
-        gauge={"axis": {"range": [0, 100], "tickcolor": "#999"}, "bar": {"color": "#257de0", "thickness": 0.28},
-               "steps": [{"range": [0, 18], "color": "#f3f4f6"}, {"range": [18, 50], "color": "#e3edfb"},
-                         {"range": [50, 100], "color": "#cce3fd"}],
-               "threshold": {"line": {"color": "#f47230", "width": 3}, "thickness": 0.8, "value": 18.1}}))
+        mode="gauge+number", value=p * 100, number={"suffix": "%", "font": {"size": 44, "color": "#f5cb46"}},
+        title={"text": title, "font": {"size": 15, "color": "#cbd5e1"}},
+        gauge={"axis": {"range": [0, 100], "tickcolor": "#64748b"}, "bar": {"color": "#d4af37", "thickness": 0.28},
+               "bgcolor": "rgba(15, 23, 42, 0.7)", "bordercolor": "rgba(212, 175, 55, 0.25)",
+               "steps": [{"range": [0, 18], "color": "rgba(148, 163, 184, 0.14)"},
+                         {"range": [18, 50], "color": "rgba(56, 189, 248, 0.22)"},
+                         {"range": [50, 100], "color": "rgba(212, 175, 55, 0.28)"}],
+               "threshold": {"line": {"color": "#fb7185", "width": 3}, "thickness": 0.8, "value": 18.1}}))
     return C.style(fig, 300, legend=False).update_layout(margin=dict(t=60, b=10, l=30, r=30))
 
 
 def shap_chart(shap: list[dict], base: float) -> go.Figure:
     df = pd.DataFrame(shap).iloc[::-1]
-    colors = np.where(df.shap > 0, "#257de0", "#ec4647")
+    colors = np.where(df.shap > 0, "#38bdf8", "#fb7185")
     fig = go.Figure(go.Bar(x=df.shap, y=df.feature, orientation="h", marker_color=colors,
                            hovertemplate="%{y}<br>contribution %{x:+.3f} log-odds<extra></extra>"))
-    fig.add_vline(x=0, line_color="#999")
-    fig.update_layout(title="Why? – top SHAP contributions (blue raises, red lowers the odds)")
+    fig.add_vline(x=0, line_color="#64748b")
+    fig.update_layout(title="Why? – top SHAP contributions (blue raises, coral lowers the odds)")
     return C.style(fig, 380, legend=False)
 
 
@@ -59,7 +61,7 @@ def base_chart(base: dict, p: float) -> go.Figure:
     names = list(base) + ["PodiumNet (stacked)"]
     vals = list(base.values()) + [p]
     fig = go.Figure(go.Bar(x=vals, y=names, orientation="h", text=[f"{v:.0%}" for v in vals], textposition="outside",
-                           marker_color=["#9dc8f7"] * len(base) + ["#0e3d7e"],
+                           marker_color=["#38bdf8"] * len(base) + ["#d4af37"],
                            hovertemplate="%{y}: %{x:.1%}<extra></extra>"))
     fig.update_layout(title="Ensemble members", xaxis=dict(range=[0, max(vals) * 1.3 + 0.02], tickformat=".0%"))
     return C.style(fig, 260, legend=False)
@@ -94,7 +96,38 @@ def update_overview(countries, sports, medals, genders):
 
 def update_race(countries, sports, medals, genders):
     d = C.apply_filters(svc().w, _filters(countries, sports, medals, genders))
-    return C.race_standings(d["medals"])
+    fig, day_str, n_days = C.race_frame(d["medals"], 0)
+    return fig, gr.update(maximum=max(n_days - 1, 0), value=0, label=f"Day ({day_str})"), False, gr.Timer(active=False)
+
+
+def render_race_day(day_idx, countries, sports, medals, genders):
+    d = C.apply_filters(svc().w, _filters(countries, sports, medals, genders))
+    fig, day_str, _ = C.race_frame(d["medals"], int(day_idx or 0))
+    return fig, gr.update(label=f"Day ({day_str})")
+
+
+def toggle_race(playing):
+    nxt = not bool(playing)
+    return nxt, gr.Timer(active=nxt), ("⏸ Pause" if nxt else "▶ Play")
+
+
+def step_race(day_idx, countries, sports, medals, genders):
+    d = C.apply_filters(svc().w, _filters(countries, sports, medals, genders))
+    days = sorted(d["medals"].medal_date.dt.date.unique()) if not d["medals"].empty else []
+    if not days:
+        return C.empty(), 0, False, gr.Timer(active=False), "▶ Play"
+    nxt = int(day_idx or 0) + 1
+    if nxt >= len(days):
+        fig, day_str, _ = C.race_frame(d["medals"], len(days) - 1)
+        return fig, gr.update(value=len(days) - 1, label=f"Day ({day_str})"), False, gr.Timer(active=False), "▶ Play"
+    fig, day_str, _ = C.race_frame(d["medals"], nxt)
+    return fig, gr.update(value=nxt, label=f"Day ({day_str})"), True, gr.Timer(active=True), "⏸ Pause"
+
+
+def restart_race(countries, sports, medals, genders):
+    d = C.apply_filters(svc().w, _filters(countries, sports, medals, genders))
+    fig, day_str, n_days = C.race_frame(d["medals"], 0)
+    return fig, gr.update(maximum=max(n_days - 1, 0), value=0, label=f"Day ({day_str})"), True, gr.Timer(active=True), "⏸ Pause"
 
 
 def update_geo(countries, sports, medals, genders, metric, kind):
@@ -240,9 +273,9 @@ def archetype_fig():
     fig = go.Figure()
     for i, (name, g) in enumerate(p.groupby("archetype")):
         fig.add_scatter(x=g.pc1, y=g.pc2, mode="markers+text", text=g.discipline, textposition="top center",
-                        textfont=dict(size=10, color="#444"), name=name,
+                        textfont=dict(size=10, color="#cbd5e1"), name=name,
                         marker=dict(size=np.sqrt(g.n_athletes) * 0.9 + 6, color=C.CATEGORICAL[i % 8],
-                                    line=dict(color="white", width=2)),
+                                    line=dict(color="#0f172a", width=1.8)),
                         hovertemplate="%{text}<br>" + name + "<extra></extra>")
     fig.update_layout(title="Discipline archetypes – K-Means (k=5) on 11 profile features, PCA projection",
                       xaxis_title="PC1", yaxis_title="PC2")
@@ -303,9 +336,12 @@ def monitor_view():
 
 
 # ============================================================================ layout
-HERO = """<div id="hero"><div class="rings">🔵⚫🔴🟡🟢</div><h1>Paris 2024 · Olympic Intelligence Platform</h1>
-<p>Descriptive analytics · 4 ML models (stacked medal predictor, conformal country forecaster, sport matcher,
-discipline archetypes) · live MLOps monitoring with Weights &amp; Biases</p></div>"""
+HERO = """<div id="hero">
+<div class="hero-top"><span class="badge">✦ Paris 2024 · Official Analytics &amp; AI</span><span class="rings">🔵⚫🔴🟡🟢</span></div>
+<h1>Olympic Intelligence Platform</h1>
+<p>Interactive Paris 2024 analytics · 4 ML models (PodiumNet stacked ensemble, MedalCast conformal forecaster,
+SportMatch recommender, Discipline Archetypes) · live MLOps monitoring with Weights &amp; Biases.</p>
+</div>"""
 
 
 def build() -> gr.Blocks:
@@ -339,7 +375,13 @@ def build() -> gr.Blocks:
                     top10 = gr.Plot(show_label=False, scale=2)
                 timeline = gr.Plot(show_label=False)
                 with gr.Accordion("🏁 Animated medal race", open=False):
-                    race_btn = gr.Button("Build race for current filters")
+                    with gr.Row():
+                        race_play = gr.Button("▶ Play", variant="primary", scale=0, min_width=110)
+                        race_restart = gr.Button("↺ Restart", scale=0, min_width=110)
+                        race_btn = gr.Button("Build for current filters", scale=0, min_width=180)
+                        race_day = gr.Slider(0, 15, value=0, step=1, label="Day", scale=3)
+                    race_playing = gr.State(False)
+                    race_timer = gr.Timer(0.7, active=False)
                     race = gr.Plot(show_label=False)
                 with gr.Accordion("📋 Full medal table", open=False):
                     table = gr.Dataframe(interactive=False, wrap=True)
@@ -489,7 +531,7 @@ def build() -> gr.Blocks:
                 with gr.Accordion("📇 Model card", open=False):
                     gr.JSON(s.model_card)
             with gr.Tab("ℹ️ About"):
-                gr.Markdown(open(os.path.join(os.path.dirname(__file__), "about.md")).read())
+                gr.Markdown(open(os.path.join(os.path.dirname(__file__), "about.md"), encoding="utf-8").read())
 
         # ------------------------------------------------------------------ wiring
         ov_out = [kpi, donut, top10, timeline, table]
@@ -502,7 +544,11 @@ def build() -> gr.Blocks:
             f.change(athlete_choices, filters, ath, api_visibility="private")
         f_sport.change(update_schedule, [f_sport, day, medal_only, paris_only], [gantt_p, heat, vmap], api_visibility="private")
         f_reset.click(lambda: ([], [], C.MEDALS, []), None, filters, api_visibility="private")
-        race_btn.click(update_race, filters, race, api_visibility="private")
+        race_btn.click(update_race, filters, [race, race_day, race_playing, race_timer], api_visibility="private")
+        race_day.change(render_race_day, [race_day] + filters, [race, race_day], api_visibility="private")
+        race_play.click(toggle_race, race_playing, [race_playing, race_timer, race_play], api_visibility="private")
+        race_restart.click(restart_race, filters, [race, race_day, race_playing, race_timer, race_play], api_visibility="private")
+        race_timer.tick(step_race, [race_day] + filters, [race, race_day, race_playing, race_timer, race_play], api_visibility="private")
         metric.change(update_geo, filters + [metric, kind], geo_out, api_visibility="private")
         kind.change(update_geo, filters + [metric, kind], geo_out, api_visibility="private")
         by.change(update_athletes, filters + [by], ath_out, api_visibility="private")
