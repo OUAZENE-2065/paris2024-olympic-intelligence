@@ -121,6 +121,28 @@ body, .gradio-container {
     border: 1px solid rgba(212, 175, 55, 0.42);
     color: #f5cb46;
 }
+/* Gradio 6.34 Multiselect arrow icon has no click handler: overlay it with pointer-events:none
+   so clicking directly on the inverted triangle focuses the input underneath and opens the list. */
+.filters .secondary-wrap {
+    position: relative;
+}
+.filters .secondary-wrap input[role="combobox"] {
+    padding-right: 32px !important;
+    cursor: pointer;
+}
+.filters .secondary-wrap .remove-all {
+    margin-right: 26px !important;
+    position: relative;
+    z-index: 2;
+}
+.filters .secondary-wrap .icon-wrap {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    margin-right: 0 !important;
+}
 
 /* Tabs */
 .tabs {position: relative; z-index: 1;}
