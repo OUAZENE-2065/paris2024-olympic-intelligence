@@ -23,4 +23,4 @@ leakage-aware target encoding; untouched 20 % group hold-out.
 **Programmatic access:** every model is exposed as a REST endpoint and as an **MCP tool**
 (`/gradio_api/mcp/`) so LLM agents can query the models directly.
 
-Docs: `README.md` · `architecture.md` · `experiments.md` · `features.md`
+Docs: `README.md` · `DOCUMENTATION.md`

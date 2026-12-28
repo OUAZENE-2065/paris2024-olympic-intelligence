@@ -30,11 +30,7 @@ monitored with **Weights & Biases**.
 
 ## 📚 Documentation
 
-| File | Contents |
-|---|---|
-| [architecture.md](architecture.md) | system, data, ML, MLOps, app and deployment architecture |
-| [experiments.md](experiments.md) | 15 experiments with full result tables, including the negative results |
-| [features.md](features.md) | every feature (⭐ = beyond the brief) |
+* Full technical documentation (architecture, features, all 15 experiments, MLOps & deployment): **[DOCUMENTATION.md](DOCUMENTATION.md)**
 
 ## 🚀 Quick start
 
