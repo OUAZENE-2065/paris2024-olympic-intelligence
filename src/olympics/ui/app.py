@@ -356,6 +356,8 @@ def build() -> gr.Blocks:
     sports = sorted(w.athletes.discipline.unique())
     days = sorted(w.schedules.day.dt.strftime("%Y-%m-%d").unique())
     model_sports = sorted(s.fs.discipline.index)
+    ath_sorted = w.athletes.sort_values(["n_medals", "name"], ascending=[False, True])
+    initial_athletes = (ath_sorted.name + " · " + ath_sorted.country_code).tolist()[:3000]
 
     with gr.Blocks(title="Paris 2024 · Olympic Intelligence") as demo:
         gr.HTML(HERO)
@@ -389,7 +391,7 @@ def build() -> gr.Blocks:
                 with gr.Accordion("📋 Full medal table", open=False):
                     table = gr.Dataframe(interactive=False, wrap=True)
             # ---------------------------------------------------------------- Tab 2
-            with gr.Tab("🌍 Global & Continental"):
+            with gr.Tab("🌍 Global & Continental") as tab_geo:
                 with gr.Row():
                     metric = gr.Radio(["Total", "Gold", "Silver", "Bronze", "medals_per_100_athletes"], value="Total",
                                       label="Map metric")
@@ -401,10 +403,12 @@ def build() -> gr.Blocks:
                     comp = gr.Plot(show_label=False)
                 gr.Plot(C.efficiency_scatter(w), show_label=False)
             # ---------------------------------------------------------------- Tab 3
-            with gr.Tab("🏃 Athletes"):
+            with gr.Tab("🏃 Athletes") as tab_ath:
                 with gr.Row():
                     with gr.Column(scale=2):
-                        ath = gr.Dropdown(label="🔎 Search an athlete (filtered by the global bar)", filterable=True,
+                        ath = gr.Dropdown(choices=initial_athletes,
+                                          label="🔎 Search an athlete (filtered by the global bar)",
+                                          filterable=True, allow_custom_value=True,
                                           value="MARCHAND Leon · FRA")
                         card = gr.HTML()
                     with gr.Column(scale=3):
@@ -419,7 +423,7 @@ def build() -> gr.Blocks:
                     gsplit = gr.Plot(show_label=False)
                     hbox = gr.Plot(show_label=False)
             # ---------------------------------------------------------------- Tab 4
-            with gr.Tab("📅 Competition Arena"):
+            with gr.Tab("📅 Competition Arena") as tab_arena:
                 with gr.Row():
                     day = gr.Dropdown(days, value="2024-08-03", label="Day")
                     medal_only = gr.Checkbox(False, label="Medal sessions only")
@@ -576,20 +580,15 @@ def build() -> gr.Blocks:
         timer.tick(monitor_view, None, mon_out, api_visibility="private")
         auto.change(lambda on: gr.Timer(active=on), auto, timer, api_visibility="private")
 
-        # initial render: independent loads so no single slow/failing step blocks AI Lab or MLOps Monitor
-        steps = [(update_overview, filters, ov_out), (update_geo, filters + [metric, kind], geo_out),
-                 (update_athletes, filters + [by], ath_out), (athlete_choices, filters, ath),
-                 (update_schedule, [f_sport, day, medal_only, paris_only], [gantt_p, heat, vmap]),
-                 (run_medal_silent, m_inputs, [g_plot, g_label, verdict, shap_p, base_p, rid, fb_row]),
-                 (lambda *x: run_country(*x, log=False), [c_country, c_del, c_coach], [c_plot, c_md]),
-                 (lambda *x: run_sport(*x, log=False), [s_h, s_a, s_g, s_c], [s_plot, s_twins]),
-                 (archetype_fig, None, [a_plot, a_tbl]), (monitor_view, None, mon_out),
-                 (show_profile, ath, card), (lambda x: svc().search_bios(x), q, qres),
-                 (run_sensitivity, m_inputs + [sens_param], sens)]
-        for fn, ins, outs in steps:
-            demo.load(fn, ins, outs, api_visibility="private")
+        # initial render: only load the visible Overview tab so Render Free (512 MB RAM) never spikes/disconnects
+        demo.load(update_overview, filters, ov_out, api_visibility="private")
 
-        # also refresh on tab select so charts render reliably inside previously hidden tabs
+        # lazy-load each tab on select so charts render reliably inside visible containers without startup bursts
+        tab_geo.select(update_geo, filters + [metric, kind], geo_out, api_visibility="private")
+        tab_ath.select(update_athletes, filters + [by], ath_out, api_visibility="private").then(
+            show_profile, ath, card, api_visibility="private"
+        ).then(lambda x: svc().search_bios(x), q, qres, api_visibility="private")
+        tab_arena.select(update_schedule, [f_sport, day, medal_only, paris_only], [gantt_p, heat, vmap], api_visibility="private")
         tab_ai.select(run_medal_silent, m_inputs, [g_plot, g_label, verdict, shap_p, base_p, rid, fb_row], api_visibility="private")
         tab_m1.select(run_medal_silent, m_inputs, [g_plot, g_label, verdict, shap_p, base_p, rid, fb_row], api_visibility="private")
         tab_m2.select(lambda *x: run_country(*x, log=False), [c_country, c_del, c_coach], [c_plot, c_md], api_visibility="private")
@@ -650,7 +649,7 @@ def api_sport_match(height: float, age: float, gender: str, country_code: str = 
 def launch():
     from olympics.ui.style import CSS, THEME
     demo = build()
-    demo.queue(default_concurrency_limit=8).launch(
+    demo.queue(default_concurrency_limit=2).launch(
         theme=THEME, css=CSS, server_name=os.getenv("HOST", "0.0.0.0"), server_port=int(os.getenv("PORT", 7860)),
         share=os.getenv("GRADIO_SHARE") == "1", mcp_server=os.getenv("GRADIO_MCP", "1") == "1",
         footer_links=["api", "settings"], allowed_paths=["examples"])
