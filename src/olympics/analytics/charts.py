@@ -369,6 +369,7 @@ def gender_split(a: pd.DataFrame) -> go.Figure:
     if a.empty:
         return empty()
     t = a.groupby(["discipline", "gender"]).size().unstack(fill_value=0)
+    t = t.reindex(columns=["Female", "Male"], fill_value=0)
     t = t.div(t.sum(1), axis=0).sort_values("Female")
     fig = go.Figure()
     for g in ("Female", "Male"):

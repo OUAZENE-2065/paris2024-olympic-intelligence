@@ -150,12 +150,15 @@ def athlete_choices(countries, sports, medals, genders):
 
 
 def show_profile(choice):
-    if not choice:
+    if not choice or " · " not in choice:
         return "<div class='verdict'>Pick an athlete to see their profile card.</div>"
     s = svc()
     name, code = choice.rsplit(" · ", 1)
     a = s.w.athletes
-    row = a[(a.name == name) & (a.country_code == code)].iloc[0]
+    matches = a[(a.name == name) & (a.country_code == code)]
+    if matches.empty:
+        return "<div class='verdict'>No matching athlete found for the current selection.</div>"
+    row = matches.iloc[0]
     sc = s.athlete_scores.set_index("code")["p_medal_oof"]
     return C.profile_card(row, float(sc.get(row.code, np.nan)))
 
