@@ -9,3 +9,4 @@ data/raw/
 .pytest_cache/
 .ruff_cache/
 catboost_info/
+explore.md

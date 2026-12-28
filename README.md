@@ -35,7 +35,6 @@ monitored with **Weights & Biases**.
 | [architecture.md](architecture.md) | system, data, ML, MLOps, app and deployment architecture |
 | [experiments.md](experiments.md) | 15 experiments with full result tables, including the negative results |
 | [features.md](features.md) | every feature (⭐ = beyond the brief) |
-| [explore.md](explore.md) | 30-minute guided tour + video-demo script |
 
 ## 🚀 Quick start
 
